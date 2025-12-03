@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cats vs. Dogs CNN Image Classifier</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Configuration (Colors & Fonts) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#111827',
+                        'secondary-dark': '#1F2937',
+                        'code-bg': '#0F172A',
+                        'accent-blue': '#3B82F6',
+                        'accent-green': '#10B981',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Global Styles */
+        body {
+            background-color: #111827; /* primary-dark */
+            color: #E5E7EB; /* Light gray text */
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Custom styles for code block appearance */
+        pre {
+            white-space: pre-wrap; /* Allows wrapping on long lines */
+            word-break: break-all;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #0F172A; /* code-bg */
+            color: #f8fafc; /* White text */
+            font-family: 'Fira Code', monospace;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        /* Copy Button Styling */
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background-color: #3B82F6;
+            color: white;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0.8;
+            transition: opacity 0.2s, background-color 0.2s;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+            background-color: #2563EB;
+        }
+        .copied-msg {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background-color: #10B981;
+            color: white;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="selection:bg-accent-blue selection:text-white">
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-50 bg-secondary-dark/95 backdrop-blur-sm shadow-lg border-b border-gray-700">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-accent-blue">CNN Project Docs</h1>
+            <nav class="space-x-4 hidden md:block">
+                <a href="#overview" class="text-gray-300 hover:text-accent-blue transition duration-200">Overview</a>
+                <a href="#code" class="text-gray-300 hover:text-accent-blue transition duration-200">Code Guide</a>
+                <a href="#dataset" class="text-gray-300 hover:text-accent-blue transition duration-200">Dataset</a>
+                <a href="#contact-us" class="text-gray-300 hover:text-accent-blue transition duration-200">Contact Us</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        
+        <!-- Hero Section -->
+        <section id="overview" class="text-center py-16 bg-secondary-dark rounded-2xl shadow-2xl">
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-4 text-accent-green">
+                Cats vs. Dogs Image Classifier
+            </h1>
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
+                A simple yet effective Convolutional Neural Network (CNN) built with TensorFlow/Keras for binary classification of cat and dog images.
+            </p>
+            <div class="space-x-4">
+                <a href="#code" class="inline-block px-6 py-3 bg-accent-blue text-white font-semibold rounded-lg shadow-md hover:bg-blue-600 transition duration-300">
+                    Explore Code
+                </a>
+                <a href="#dataset" class="inline-block px-6 py-3 border border-accent-green text-accent-green font-semibold rounded-lg shadow-md hover:bg-accent-green hover:text-white transition duration-300">
+                    Get Dataset
+                </a>
+            </div>
+        </section>
+
+        <!-- Code Documentation Section -->
+        <section id="code" class="mt-20 pt-10">
+            <h2 class="text-4xl font-bold mb-10 text-accent-blue">Step-by-Step Code Guide</h2>
+            <div class="space-y-12">
+
+                <!-- Block 1: Setup and Data Preprocessing -->
+                <div>
+                    <h3 class="text-3xl font-semibold mb-4 text-accent-green">1. Setup and Data Loading</h3>
+                    <p class="mb-4 text-gray-300">
+                        This section handles library imports, dataset path definition, and sets up the crucial <code>ImageDataGenerator</code> for image normalization (rescaling pixel values to 0-1) and splitting the data into training and validation sets.
+                    </p>
+                    <div class="relative code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                        <div class="copied-msg">Copied!</div>
+                        <pre id="code-1">
+pip install tensorflow
+pip install matplotlib
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+dataset_path = "cats_dogs_dataset"
+# Setup data augmentation and validation split (20% for validation)
+datagen = ImageDataGenerator(rescale=1./255, validation_split=0.2)
+
+# Load and prepare training data
+train_data = datagen.flow_from_directory(
+    dataset_path,
+    target_size=(128, 128), # Resizing all images to 128x128
+    batch_size=4,
+    class_mode='binary', # For cat (0) or dog (1) classification
+    subset='training'
+)
+
+# Load and prepare validation data
+val_data = datagen.flow_from_directory(
+    dataset_path,
+    target_size=(128, 128),
+    batch_size=4,
+    class_mode='binary',
+    subset='validation'
+)
+                        </pre>
+                    </div>
+                </div>
+
+                <!-- Block 2: Model Architecture -->
+                <div>
+                    <h3 class="text-3xl font-semibold mb-4 text-accent-green">2. Define the CNN Model</h3>
+                    <p class="mb-4 text-gray-300">
+                        We define a simple Sequential CNN model. It uses two sets of Convolutional (<code>Conv2D</code>) and Pooling (<code>MaxPooling2D</code>) layers to extract features, followed by <code>Flatten</code> and dense layers for classification. The final layer uses a <code>sigmoid</code> activation for binary output (0 or 1).
+                    </p>
+                    <div class="relative code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                        <div class="copied-msg">Copied!</div>
+                        <pre id="code-2">
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+
+model = Sequential([
+    # First Conv layer: 16 filters, 3x3 kernel, input shape 128x128x3 (RGB)
+    Conv2D(16, (3,3), activation='relu', input_shape=(128,128,3)),
+    MaxPooling2D(2,2),
+    # Second Conv layer: 32 filters
+    Conv2D(32, (3,3), activation='relu'),
+    MaxPooling2D(2,2),
+    # Prepare for the Dense layer
+    Flatten(),
+    # Fully connected layer
+    Dense(64, activation='relu'),
+    # Output layer: 1 neuron with sigmoid for binary classification
+    Dense(1, activation='sigmoid')
+])
+
+# Display the model structure and parameter count
+model.summary()
+                        </pre>
+                    </div>
+                </div>
+
+                <!-- Block 3: Compilation and Training -->
+                <div>
+                    <h3 class="text-3xl font-semibold mb-4 text-accent-green">3. Compile and Train</h3>
+                    <p class="mb-4 text-gray-300">
+                        The model is compiled using the 'adam' optimizer and <code>binary_crossentropy</code> loss (standard for binary classification). We train the model for 10 epochs using the prepared training and validation data generators.
+                    </p>
+                    <div class="relative code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                        <div class="copied-msg">Copied!</div>
+                        <pre id="code-3">
+model.compile(optimizer='adam',
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
+
+# Train the model for 10 epochs
+history = model.fit(
+    train_data,
+    validation_data=val_data,
+    epochs=10
+)
+                        </pre>
+                    </div>
+                </div>
+
+                <!-- Block 4: Visualization (Accuracy Plots) -->
+                <div>
+                    <h3 class="text-3xl font-semibold mb-4 text-accent-green">4. Visualize Training Performance</h3>
+                    <p class="mb-4 text-gray-300">
+                        We use Matplotlib to plot the training accuracy against the validation accuracy over the 10 epochs. This helps identify overfitting (when training accuracy keeps rising but validation accuracy stalls or drops).
+                    </p>
+                    <div class="relative code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                        <div class="copied-msg">Copied!</div>
+                        <pre id="code-4">
+import matplotlib.pyplot as plt
+
+plt.plot(history.history['accuracy'], label='Train Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.title("Training vs Validation Accuracy")
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.show()
+                        </pre>
+                    </div>
+                </div>
+
+                <!-- Block 5: Feature Map Visualization -->
+                <div>
+                    <h3 class="text-3xl font-semibold mb-4 text-accent-green">5. Inspecting Feature Maps</h3>
+                    <p class="mb-4 text-gray-300">
+                        To understand what the CNN is learning, we extract and visualize the feature maps from the first convolutional layer. Each feature map highlights different patterns (edges, textures, shapes) detected in the input image.
+                    </p>
+                    <div class="relative code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                        <div class="copied-msg">Copied!</div>
+                        <pre id="code-5">
+from tensorflow.keras.models import Model
+
+# Create a sub-model that outputs the feature maps of the first Conv2D layer (index 0)
+layer1 = Model(inputs=model.inputs, outputs=model.layers[0].output)
+
+# Take a sample image from training batch
+sample_img, _ = next(train_data)
+
+# Get the feature maps for the first image in the batch
+feature_maps = layer1.predict(sample_img)
+
+# Plot all 16 feature maps
+plt.figure(figsize=(12, 12))
+for i in range(1, 17):
+    plt.subplot(4, 4, i)
+    # Display the feature map in grayscale
+    plt.imshow(feature_maps[0, :, :, i-1], cmap='gray')
+    plt.axis('off')
+
+plt.suptitle("Feature Maps from First Conv Layer", fontsize=16)
+plt.show()
+                        </pre>
+                    </div>
+                </div>
+                
+                <!-- Block 6: Single Image Prediction -->
+                <div>
+                    <h3 class="text-3xl font-semibold mb-4 text-accent-green">6. Running a Single Prediction</h3>
+                    <p class="mb-4 text-gray-300">
+                        Finally, we take a new image from the data generator, run it through the trained model, and display the image along with the model's classification result. A prediction value greater than 0.5 is interpreted as a 'Dog'.
+                    </p>
+                    <div class="relative code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                        <div class="copied-msg">Copied!</div>
+                        <pre id="code-6">
+# Get a single image and its label
+img, label = next(train_data)
+
+# Predict the class probability
+prediction = model.predict(img)[0][0]
+
+# Display the image and the result
+plt.imshow(img[0])
+plt.title("Prediction: Dog" if prediction > 0.5 else "Prediction: Cat")
+plt.axis('off')
+plt.show()
+                        </pre>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Dataset Download Section -->
+        <section id="dataset" class="mt-20 pt-10 border-t border-gray-700">
+            <h2 class="text-4xl font-bold mb-6 text-accent-blue">Dataset Download</h2>
+            <p class="text-lg text-gray-300 mb-6">
+                Download the organized dataset required to run this code. The folder structure is: <code>cats_dogs_dataset/Cat</code> and <code>cats_dogs_dataset/Dog</code>.
+            </p>
+            <a href="cats_dogs_dataset.zip" target="_blank" class="inline-flex items-center px-8 py-4 bg-accent-green text-white font-bold text-xl rounded-xl shadow-lg hover:bg-green-600 transition duration-300 transform hover:scale-[1.02]">
+                <!-- Download SVG Icon -->
+                <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download Dataset (ZIP)
+            </a>
+            <p class="text-sm text-gray-500 mt-4">
+                *Note: This link is a placeholder. Please replace <code>https://example.com/cats_dogs_dataset.zip</code> with the actual URL of your hosted dataset file.*
+            </p>
+        </section>
+
+        <!-- Contact Us Section (As provided by the user) -->
+        <section id="contact-us" class="mt-20 pt-10 border-t border-gray-700 text-center">
+            <h2 class="text-4xl font-bold mb-10 text-accent-blue">Contact The Team</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                
+                <!-- Team Member 1 -->
+                <div class="flex flex-col items-center p-4 bg-secondary-dark rounded-xl shadow-xl">
+                    <img src="WhatsApp Image 2025-09-07 at 14.27.33_c7e4645d.jpg" alt="Vighnesh Profile" class="w-24 h-24 rounded-full object-cover mb-4 ring-4 ring-accent-blue transition hover:ring-blue-500/80">
+                    <p class="text-lg font-semibold mb-2">Vighnesh Poojary</p>
+                    <a href="https://www.linkedin.com/in/vighnesh-poojary-006b65329?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" class="text-accent-blue hover:text-blue-300 transition duration-200 flex items-center font-medium">
+                        <!-- LinkedIn SVG -->
+                        <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0zM7.27 20.93H3.01V9.59h4.26v11.34zM5.14 7.9c-1.38 0-2.28-.96-2.28-2.18s.9-.96 2.32-.96c1.42 0 2.29.96 2.29 2.18 0 1.22-.87 2.18-2.33 2.18zM20.93 20.93h-4.26v-5.6c0-1.34-.48-2.26-1.68-2.26-1.19 0-1.89.84-2.2 1.66-.11.29-.14.69-.14 1.09v5.11H8.38s.05-10.3 0-11.34h4.26v1.86c.55-.9 1.48-1.78 3.84-1.78 2.79 0 4.88 1.83 4.88 5.76v5.5H20.93z"/></svg>
+                        LinkedIn
+                    </a>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="flex flex-col items-center p-4 bg-secondary-dark rounded-xl shadow-xl">
+                    <img src="WhatsApp Image 2025-11-09 at 21.42.05_1039d06b.jpg" alt="Vaibhav Profile" class="w-24 h-24 rounded-full object-cover mb-4 ring-4 ring-accent-blue transition hover:ring-blue-500/80">
+                    <p class="text-lg font-semibold mb-2">Vaibhav Poojary</p>
+                    <a href="https://www.linkedin.com/in/vaibhav-poojary-8971s?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" class="text-accent-blue hover:text-blue-300 transition duration-200 flex items-center font-medium">
+                        <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0zM7.27 20.93H3.01V9.59h4.26v11.34zM5.14 7.9c-1.38 0-2.28-.96-2.28-2.18s.9-.96 2.32-.96c1.42 0 2.29.96 2.29 2.18 0 1.22-.87 2.18-2.33 2.18zM20.93 20.93h-4.26v-5.6c0-1.34-.48-2.26-1.68-2.26-1.19 0-1.89.84-2.2 1.66-.11.29-.14.69-.14 1.09v5.11H8.38s.05-10.3 0-11.34h4.26v1.86c.55-.9 1.48-1.78 3.84-1.78 2.79 0 4.88 1.83 4.88 5.76v5.5H20.93z"/></svg>
+                        LinkedIn
+                    </a>
+                </div>
+                
+                <!-- Team Member 3 -->
+                <div class="flex flex-col items-center p-4 bg-secondary-dark rounded-xl shadow-xl">
+                    <img src="sanath.jpg" alt="Sanath Profile" class="w-24 h-24 rounded-full object-cover mb-4 ring-4 ring-accent-blue transition hover:ring-blue-500/80">
+                    <p class="text-lg font-semibold mb-2">Sanath J Shetty</p>
+                    <a href="https://www.linkedin.com/in/vaibhav-poojary-8971s?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" class="text-accent-blue hover:text-blue-300 transition duration-200 flex items-center font-medium">
+                        <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0zM7.27 20.93H3.01V9.59h4.26v11.34zM5.14 7.9c-1.38 0-2.28-.96-2.28-2.18s.9-.96 2.32-.96c1.42 0 2.29.96 2.29 2.18 0 1.22-.87 2.18-2.33 2.18zM20.93 20.93h-4.26v-5.6c0-1.34-.48-2.26-1.68-2.26-1.19 0-1.89.84-2.2 1.66-.11.29-.14.69-.14 1.09v5.11H8.38s.05-10.3 0-11.34h4.26v1.86c.55-.9 1.48-1.78 3.84-1.78 2.79 0 4.88 1.83 4.88 5.76v5.5H20.93z"/></svg>
+                        LinkedIn
+                    </a>
+                </div>
+
+                <!-- Team Member 4 -->
+                <div class="flex flex-col items-center p-4 bg-secondary-dark rounded-xl shadow-xl">
+                    <img src="prathwik.jpg" alt="Prathvik Profile" class="w-24 h-24 rounded-full object-cover mb-4 ring-4 ring-accent-blue transition hover:ring-blue-500/80">
+                    <p class="text-lg font-semibold mb-2">Prathvik</p>
+                    <a href="https://www.linkedin.com/in/pruthwik-e-n-a88923292?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" target="_blank" class="text-accent-blue hover:text-blue-300 transition duration-200 flex items-center font-medium">
+                        <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0zM7.27 20.93H3.01V9.59h4.26v11.34zM5.14 7.9c-1.38 0-2.28-.96-2.28-2.18s.9-.96 2.32-.96c1.42 0 2.29.96 2.29 2.18 0 1.22-.87 2.18-2.33 2.18zM20.93 20.93h-4.26v-5.6c0-1.34-.48-2.26-1.68-2.26-1.19 0-1.89.84-2.2 1.66-.11.29-.14.69-.14 1.09v5.11H8.38s.05-10.3 0-11.34h4.26v1.86c.55-.9 1.48-1.78 3.84-1.78 2.79 0 4.88 1.83 4.88 5.76v5.5H20.93z"/></svg>
+                        LinkedIn
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-20 py-6 bg-secondary-dark text-center text-gray-400 border-t border-gray-700">
+        <p>&copy; 2025 CNN Image Classifier Team. All Rights Reserved.</p>
+    </footer>
+
+    <!-- JavaScript for Copy Functionality -->
+    <script>
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block').querySelector('pre');
+            const textToCopy = codeBlock.textContent.trim();
+            const copiedMsg = button.closest('.code-block').querySelector('.copied-msg');
+
+            // Use the standard clipboard API
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // Show 'Copied!' message
+                copiedMsg.style.opacity = '1';
+                button.style.opacity = '0';
+                
+                setTimeout(() => {
+                    copiedMsg.style.opacity = '0';
+                    button.style.opacity = '0.8'; // Restore button opacity
+                }, 1500);
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+                // Fallback for environments where clipboard.writeText is restricted (like iframes)
+                fallbackCopyTextToClipboard(textToCopy, button, copiedMsg);
+            });
+        }
+
+        function fallbackCopyTextToClipboard(text, button, copiedMsg) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            // Avoid scrolling to bottom
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                // Show 'Copied!' message
+                copiedMsg.style.opacity = '1';
+                button.style.opacity = '0';
+                
+                setTimeout(() => {
+                    copiedMsg.style.opacity = '0';
+                    button.style.opacity = '0.8'; // Restore button opacity
+                }, 1500);
+
+            } catch (err) {
+                console.error('Fallback: Oops, unable to copy', err);
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
